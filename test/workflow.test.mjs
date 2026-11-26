@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import * as model from '../dist/model.mjs';
+
+// Execute the shipped app handlers. Only DOM/storage are substituted; expected
+// numbers below are fixed independent examples, not computed by the app.
+const source=(await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+const fixture={id:'p',name:'Test product',cost:19000,loss:10,price:3000,quantity:7};
+async function harness(quantity=7){
+ const nodes=new Map(),sessions=new Map();
+ const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
+ const controls=['#cost','#price','#quantity','#loss-input','#loss-minus','#loss-plus','#apply-margin','#reset-draft','#back-products','#save-product'];
+ const historyButton={dataset:{event:''}};
+ const document={querySelector:node,querySelectorAll:selector=>selector==='#product-form input, #product-form button'?controls.map(node):selector==='[data-event]'?[historyButton]:[]};
+ const initial=model.saveProduct(model.emptyState(),{...fixture,quantity},'2026-11-26T00:00:00Z');
+ historyButton.dataset.event=initial.history[0].id;
+ let resolve,reject,persisted=initial;
+ const writeState=next=>new Promise((yes,no)=>{resolve=()=>{persisted=next;yes();};reject=no;});
+ const deps={...model,document,window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ const app=await new AsyncFunction(...Object.keys(deps),source+'\nreturn {selectProduct,renderHistory,get:()=>({state,draft,base,busy})};')(...Object.values(deps));
+ app.selectProduct('p');
+ return {app,node,controls,historyButton,sessions,input:(name,value,badInput=false)=>node('#product-form').oninput({target:{name,value,validity:{badInput}}}),save:()=>node('#product-form').onsubmit({preventDefault(){}}),resolve:()=>resolve(),reject:()=>reject(Error('Test write failure')),persisted:()=>persisted};
+}
+
+test('pending save locks edits and draft-replacing actions; success unlocks exact snapshot',async()=>{
+ const h=await harness();h.input('price','3100');h.app.renderHistory();const pending=h.save();
+ assert.equal(h.app.get().busy,true);
+ for(const key of h.controls)assert.equal(h.node(key).disabled,true,key);
+ assert.equal(h.node('#save-product').textContent,'저장 중…');
+ h.input('price','3200');h.node('#loss-plus').onclick();h.node('#apply-margin').onclick();
+ h.node('#reset-draft').onclick();h.node('#back-products').onclick();h.app.selectProduct(null);h.historyButton.onclick();
+ assert.equal(h.app.get().draft.price,3100);assert.equal(h.app.get().draft.loss,10);assert.equal(h.app.get().draft.id,'p');
+ h.resolve();await pending;
+ assert.equal(h.persisted().products[0].price,3100);assert.equal(h.persisted().history.length,2);
+ assert.equal(h.app.get().draft.price,3100);assert.equal(h.app.get().busy,false);assert.equal(h.node('#price').disabled,false);
+ assert.equal(h.node('#save-product').disabled,true);assert.equal(h.sessions.has('meat-draft-v1'),false);
+ h.input('price','3200');assert.equal(h.app.get().draft.price,3200);
+});
+
+test('failed save unlocks controls and retains recoverable draft and original history',async()=>{
+ const h=await harness();h.input('price','3100');const pending=h.save();h.reject();await pending;
+ assert.equal(h.app.get().busy,false);assert.equal(h.node('#price').disabled,false);assert.equal(h.node('#save-product').disabled,false);
+ assert.equal(h.app.get().draft.price,3100);assert.equal(h.persisted().products[0].price,3000);assert.equal(h.app.get().state.history.length,1);
+ assert.equal(JSON.parse(h.sessions.get('meat-draft-v1')).draft.price,3100);
+ assert.match(h.node('#notice').textContent,/저장하지 못/);
+ const retry=h.save();h.resolve();await retry;assert.equal(h.persisted().products[0].price,3100);
+});
+
+test('blank optional quantity retains unit pricing, persists compatibly, and matches history',async()=>{
+ const h=await harness();h.input('quantity','');
+ assert.equal(h.app.get().draft.quantity,0);assert.equal(h.node('#margin-result').textContent,'29.63%');
+ assert.equal(h.node('#profit-result').textContent,'8,889원');assert.equal(h.node('#profit-label').textContent,'판매 가능 1kg당 이익');
+ assert.equal(h.node('#save-product').disabled,false);
+ const pending=h.save();h.resolve();await pending;h.app.renderHistory();
+ assert.match(h.node('#history-view').innerHTML,/<span>판매 가능 1kg당 이익<\/span><b>8,889원<\/b>/);
+ assert.doesNotMatch(h.node('#history-view').innerHTML,/<span>예상 이익<\/span><b>0원<\/b>/);
+ assert.equal(h.persisted().products[0].quantity,0);assert.doesNotThrow(()=>model.validateBackup(JSON.parse(JSON.stringify(h.persisted()))));
+ h.app.selectProduct('p');assert.match(h.node('#editor-panel').innerHTML,/name="quantity"[^>]*value=""/);
+ h.input('quantity','7');assert.equal(h.node('#profit-result').textContent,'56,000원');assert.equal(h.node('#profit-label').textContent,'전체 예상 이익');
+});
+
+test('legacy zero quantity and positive quantity history have explicit matching profit basis',async()=>{
+ for(const [quantity,label,value] of [[0,'판매 가능 1kg당 이익','8,889원'],[7,'전체 예상 이익','56,000원']]){
+  const h=await harness(quantity);h.app.renderHistory();
+  assert.equal(h.node('#profit-label').textContent,label);assert.equal(h.node('#profit-result').textContent,value);
+  assert.ok(h.node('#history-view').innerHTML.includes(`<span>${label}</span><b>${value}</b>`));
+ }
+});
+
+test('invalid quantity and required blank pricing inputs remain invalid',async()=>{
+ for(const [name,value,badInput] of [['quantity','-1',false],['quantity','',true],['quantity','garbage',false],['cost','',false],['price','',false]]){
+  const h=await harness();h.input(name,value,badInput);
+  assert.equal(h.node('#save-product').disabled,true,`${name}/${value}`);assert.equal(h.node('#profit-result').textContent,'—');
+ }
+});
