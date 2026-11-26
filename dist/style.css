@@ -41,3 +41,17 @@
 @media(max-width:360px){.pricing-footer .live-results strong{font-size:20px}.cost-assumptions{gap:4px}.loss-summary{gap:4px;padding:4px}}
 
 body:has(#products-view:not([hidden]) #editor-panel:not([hidden])) .shell>footer{display:none}
+
+/* Input visibility takes priority over sticky chrome while typing on phones. */
+@media(max-width:600px){
+ body:has(#product-form:focus-within) .tabs{position:static}
+ #product-form:focus-within{min-height:0}
+ #product-form:focus-within .pricing-footer{position:static;margin-top:12px;box-shadow:none}
+ #product-form input:focus{scroll-margin-top:16px;scroll-margin-bottom:16px}
+}
+
+@media(max-width:600px) and (max-height:500px){
+ .tabs{position:static}
+ #product-form{min-height:0}
+ .pricing-footer{position:static;margin-top:12px;box-shadow:none}
+}
