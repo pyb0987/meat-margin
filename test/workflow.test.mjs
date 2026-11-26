@@ -7,7 +7,7 @@ import * as model from '../dist/model.mjs';
 // numbers below are fixed independent examples, not computed by the app.
 const source=(await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
 const fixture={id:'p',name:'Test product',cost:19000,loss:10,price:3000,quantity:7};
-async function harness(quantity=7){
+async function harness(quantity=7,preferences=new Map()){
  const nodes=new Map(),sessions=new Map();
  const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
  const controls=['#cost','#price','#quantity','#loss-input','#loss-minus','#loss-plus','#apply-margin','#reset-draft','#back-products','#save-product'];
@@ -17,7 +17,7 @@ async function harness(quantity=7){
  historyButton.dataset.event=initial.history[0].id;
  let resolve,reject,persisted=initial;
  const writeState=next=>new Promise((yes,no)=>{resolve=()=>{persisted=next;yes();};reject=no;});
- const deps={...model,document,window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
+ const deps={...model,document,localStorage:{getItem:k=>preferences.get(k)??null,setItem:(k,v)=>preferences.set(k,v)},window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
  const app=await new AsyncFunction(...Object.keys(deps),source+'\nreturn {selectProduct,renderHistory,get:()=>({state,draft,base,busy})};')(...Object.values(deps));
  app.selectProduct('p');
@@ -74,4 +74,41 @@ test('invalid quantity and required blank pricing inputs remain invalid',async()
   const h=await harness();h.input(name,value,badInput);
   assert.equal(h.node('#save-product').disabled,true,`${name}/${value}`);assert.equal(h.node('#profit-result').textContent,'—');
  }
+});
+
+test('target margin survives reopening and reload without changing price or history',async()=>{
+ const prefs=new Map(),h=await harness(7,prefs);
+ const enter=value=>h.node('#target-margin').oninput({target:{value,validity:{badInput:false}}});
+ enter('40');h.app.selectProduct('p');
+ assert.match(h.node('#editor-panel').innerHTML,/id="target-margin"[^>]*value="40"/);
+ assert.equal(h.app.get().draft.price,3000);assert.equal(h.app.get().state.history.length,1);
+ enter('100');enter('');enter('-1');
+ const reloaded=await harness(7,prefs);
+ assert.match(reloaded.node('#editor-panel').innerHTML,/id="target-margin"[^>]*value="40"/);
+ reloaded.app.selectProduct(null);
+ assert.match(reloaded.node('#editor-panel').innerHTML,/id="target-margin"[^>]*value="30"/);
+ prefs.set('meat-target-v1:p','"invalid"');
+ const corrupt=await harness(7,prefs);
+ assert.match(corrupt.node('#editor-panel').innerHTML,/id="target-margin"[^>]*value="30"/);
+});
+
+test('untouched new form uses neutral prompt while invalid edits still validate',async()=>{
+ const h=await harness();h.app.selectProduct(null);
+ assert.equal(h.node('#form-error').textContent,'');
+ assert.equal(h.node('#result-basis').textContent,'원가와 판매가를 입력하면 계산해 드려요.');
+ assert.equal(h.node('#save-product').disabled,true);
+ h.input('name','New product');assert.equal(h.node('#form-error').textContent,'');
+ h.input('cost','-1');assert.notEqual(h.node('#form-error').textContent,'');
+ h.input('cost','19000');h.input('price','3000');
+ assert.equal(h.node('#margin-result').textContent,'29.63%');
+ assert.equal(h.node('#form-error').textContent,'');
+});
+
+test('history renders omitted weight as missing in changes and snapshots',async()=>{
+ const h=await harness(0);h.app.renderHistory();
+ const html=h.node('#history-view').innerHTML;
+ assert.match(html,/<span>손질 전 중량<\/span><strong>미입력<\/strong>/);
+ assert.match(html,/<span>손질 전 중량<\/span><b>미입력<\/b>/);
+ assert.doesNotMatch(html,/>0 kg</);
+ assert.equal(h.app.get().state.products[0].quantity,0);
 });

@@ -44,3 +44,10 @@ Validation: 12 existing regression tests, syntax and diff checks pass. Local bro
 The target percentage and Apply button now share one row at phone widths. Repeated actual-sales disclaimers were removed from the footer, totals and history; affirmative estimate labels and practical calculation basis remain.
 
 Validation: 12 tests and syntax checks pass. Three independent reviewers used separate local browser origins and synthetic products to exercise pricing, target application, inline rename, save/reload and history. Responsive checks at320px/390px found no horizontal overflow and confirmed the adjacent46px controls and pinned results. Physical-phone keyboard testing remains outstanding. Review opinions and screenshots stay in the private research folder, outside Site source.
+
+
+### Small usability refinements — 2026-11-26
+- Remember the last valid target margin per product in this browser; reopening or reloading restores it without applying a price change. This optional UI preference is separate from product history and backup data.
+- A fresh calculation shows a neutral entry prompt; entered invalid values still receive validation.
+- Omitted weight displays as 미입력 in history and remains compatible with existing zero-valued records.
+- Validation: 15 model/workflow tests and JavaScript syntax checks.
