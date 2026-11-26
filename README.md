@@ -38,3 +38,9 @@ Validation: 12 tests and syntax checks pass. New tests execute the shipped input
 Product names now edit in the heading through an accessible 44px pencil button; new products show the name input immediately. Enter or leaving a nonempty name returns to the heading, while changes remain drafts until Save. Cost, selling price and optional quantity use single-row labels/inputs/units. The previous price is a compact secondary line; results retain sticky positioning.
 
 Validation: 12 existing regression tests, syntax and diff checks pass. Local browser checks at 320px and 390px confirmed no horizontal overflow, inline rename/Enter without implicit save, and sticky result top52px after scrolling expanded details. These are responsive browser checks, not actual Galaxy keyboard verification.
+
+## Target-margin action and concise wording — 2026-11-26
+
+The target percentage and Apply button now share one row at phone widths. Repeated actual-sales disclaimers were removed from the footer, totals and history; affirmative estimate labels and practical calculation basis remain.
+
+Validation: 12 tests and syntax checks pass. Three independent reviewers used separate local browser origins and synthetic products to exercise pricing, target application, inline rename, save/reload and history. Responsive checks at320px/390px found no horizontal overflow and confirmed the adjacent46px controls and pinned results. Physical-phone keyboard testing remains outstanding. Review opinions and screenshots stay in the private research folder, outside Site source.

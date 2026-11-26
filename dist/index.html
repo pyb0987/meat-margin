@@ -11,7 +11,7 @@
 <section class="editor-panel" id="editor-panel"></section>
 </section>
 <section id="estimate-view" hidden></section><section id="history-view" hidden></section>
-<footer><span>고기장부 <span class="muted">/</span> 내 가격, 내 기준.</span><span>v0.3 · 실제 매출이 아닌 예상 계산입니다</span></footer>
+<footer><span>고기장부 <span class="muted">/</span> 내 가격, 내 기준.</span></footer>
 </main>
 <dialog id="backup-dialog"><div class="dialog-head"><h2>내 장부 백업</h2><button id="backup-close" class="icon-button" aria-label="백업 창 닫기">닫기</button></div><p>앱 업데이트 후에도 기록은 유지돼요. 브라우저 데이터를 지우거나 휴대폰을 바꾸기 전에는 백업 파일을 보관해 주세요.</p><button id="export-backup" class="primary wide">백업 파일 내려받기</button><div class="divider"></div><h3>백업에서 복원</h3><p>품목과 변경 기록을 함께 복원합니다. 파일을 확인한 뒤 복원 여부를 선택할 수 있어요.</p><label class="file-button">백업 파일 선택<input id="import-file" type="file" accept=".json,application/json"></label><div id="import-preview"></div><p id="backup-error" class="error" role="alert"></p></dialog>
 <script type="module" src="./app.mjs"></script>
