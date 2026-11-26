@@ -112,3 +112,16 @@ test('history renders omitted weight as missing in changes and snapshots',async(
  assert.doesNotMatch(html,/>0 kg</);
  assert.equal(h.app.get().state.products[0].quantity,0);
 });
+
+test('invalid loss reveals its editor and keeps saving disabled until corrected',async()=>{
+ const h=await harness();h.node('#loss-editor').hidden=true;
+ h.input('loss','100');
+ assert.equal(h.node('#loss-editor').hidden,false);
+ assert.equal(h.node('#edit-loss')['aria-expanded'],'true');
+ assert.equal(h.node('#loss-summary-value').textContent,'손실률 확인');
+ assert.equal(h.node('#save-product').disabled,true);
+ h.input('loss','15');
+ assert.equal(h.node('#loss-summary-value').textContent,'손실 15%');
+ assert.equal(h.node('#save-product').disabled,false);
+ assert.equal(h.node('#margin-result').textContent,'25.49%');
+});

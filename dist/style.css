@@ -17,3 +17,27 @@
 
 /* Keep target percentage and its action together at phone widths. */
 .target-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.target-row .field{display:block;margin:0;min-width:0}.target-row .field>span{display:none}.target-row .input-unit input{min-height:46px}.target-row .secondary{white-space:nowrap;min-height:46px;font-size:14px;padding:10px 12px}
+
+/* Consolidated results/actions, with infrequent loss editing on demand. */
+#product-form{display:flex;flex-direction:column;min-height:calc(100svh - 96px);scroll-margin-top:64px}
+.cost-assumptions{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.cost-assumptions .adjusted-line{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px 8px;min-width:0;padding:6px 0;margin:0;border:0;font-size:13px}
+.cost-assumptions .adjusted-line strong{font-size:14px}
+.loss-summary{display:flex;align-items:center;gap:6px;min-height:44px;flex-shrink:0;padding:6px;background:transparent;color:#365c49;font-size:14px;border-radius:6px}
+.loss-edit-label{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.loss-row{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.loss-row>label{font-size:14px}
+.pricing-footer{position:sticky;bottom:0;z-index:4;margin: auto -8px 0;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d9e5dd;box-shadow:0 -5px 14px #143d3210}
+.pricing-footer .live-results{position:static;top:auto;box-shadow:none;margin:0;padding:8px 10px 6px;border-radius:8px;gap:2px 8px;grid-template-columns:.8fr 1.2fr}
+.pricing-footer .live-results span{font-size:14px;min-height:0;line-height:1.35}
+.pricing-footer .live-results strong{font-size:22px;margin-top:2px;line-height:1.2}
+.pricing-footer .live-results>small{font-size:12px;line-height:1.3;margin-top:1px;padding-top:3px}
+.pricing-footer .save-bar{position:static;margin:6px 0 0;padding:0;border:0;background:transparent}
+.pricing-footer .save-bar>div{width:100%;gap:8px}
+.pricing-footer .save-bar button{min-height:44px;padding:8px 12px}
+#product-form input,.loss-stepper input{scroll-margin-top:70px;scroll-margin-bottom:170px}
+#form-error{margin:8px 0;scroll-margin-bottom:170px}
+#form-error:empty{margin:0}
+@media(max-width:360px){.pricing-footer .live-results strong{font-size:20px}.cost-assumptions{gap:4px}.loss-summary{gap:4px;padding:4px}}
+
+body:has(#products-view:not([hidden]) #editor-panel:not([hidden])) .shell>footer{display:none}

@@ -51,3 +51,9 @@ Validation: 12 tests and syntax checks pass. Three independent reviewers used se
 - A fresh calculation shows a neutral entry prompt; entered invalid values still receive validation.
 - Omitted weight displays as 미입력 in history and remains compatible with existing zero-valued records.
 - Validation: 15 model/workflow tests and JavaScript syntax checks.
+
+## Consolidated pricing footer — 2026-11-26
+- Margin, quantity-aware profit and Save share one sticky bottom area. Input scroll margins leave room for the summary; supporting browsers resize content for the virtual keyboard.
+- The loss percentage stays visible beside adjusted cost. Its 44px edit button reveals the existing input/stepper; invalid loss automatically reveals the editor and prevents Save.
+- Existing calculations, explicit saves, history and persistence remain unchanged.
+- Validation: 16 model/workflow tests, syntax and diff checks. Browser trials at 390×844 and 320×568 covered expand/edit/invalid loss, target application, blank weight, Save/reload and scrolling without horizontal overflow. At 390×400, focused price ended at173px above the footer starting249px. This short-viewport probe does not replace a physical-phone keyboard trial.
