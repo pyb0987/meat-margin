@@ -32,3 +32,9 @@ Validated at 390px: list/editor navigation, 10% to 11% live recalculation, manua
 - Editor and history share quantity-sensitive profit labels and values, including existing zero-quantity records.
 
 Validation: 12 tests and syntax checks pass. New tests execute the shipped input/save/history handlers with DOM stubs and controlled storage promises, covering pending-save attempts, failure/retry, optional and invalid input, and historical profit basis. Local browser verification saved a synthetic quantity-free product, reloaded real IndexedDB data, and confirmed history shows 29.63% and 8,889 won per saleable kg. Positive 7 kg preview showed 56,000 won. Real Galaxy keyboard behavior remains unverified. Product-focused history, aggregate-period refinements, expenses and scheduling remain deferred.
+
+## Compact inline editor — 2026-11-26
+
+Product names now edit in the heading through an accessible 44px pencil button; new products show the name input immediately. Enter or leaving a nonempty name returns to the heading, while changes remain drafts until Save. Cost, selling price and optional quantity use single-row labels/inputs/units. The previous price is a compact secondary line; results retain sticky positioning.
+
+Validation: 12 existing regression tests, syntax and diff checks pass. Local browser checks at 320px and 390px confirmed no horizontal overflow, inline rename/Enter without implicit save, and sticky result top52px after scrolling expanded details. These are responsive browser checks, not actual Galaxy keyboard verification.
