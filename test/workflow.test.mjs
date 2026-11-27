@@ -8,8 +8,8 @@ import * as model from '../dist/model.mjs';
 const source=(await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
 const fixture={id:'p',name:'Test product',cost:19000,loss:10,price:3000,quantity:7};
 async function harness(quantity=7,preferences=new Map()){
- const nodes=new Map(),sessions=new Map();
- const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;},blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
+ const nodes=new Map(),sessions=new Map(),timers=[];
+ const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;document.activeElement=this;},select(){this.selected=true;},blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
  const controls=['#cost','#price','#quantity','#loss-input','#loss-minus','#loss-plus','#apply-margin','#reset-draft','#back-products','#save-product'];
  const historyButton={dataset:{event:''}};
  const inputKeys=['#product-name','#cost','#loss-input','#price','#target-margin','#quantity'];
@@ -18,11 +18,11 @@ async function harness(quantity=7,preferences=new Map()){
  historyButton.dataset.event=initial.history[0].id;
  let resolve,reject,persisted=initial;
  const writeState=next=>new Promise((yes,no)=>{resolve=()=>{persisted=next;yes();};reject=no;});
- const deps={...model,document,localStorage:{getItem:k=>preferences.get(k)??null,setItem:(k,v)=>preferences.set(k,v)},window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
+ const deps={...model,document,setTimeout:fn=>timers.push(fn),localStorage:{getItem:k=>preferences.get(k)??null,setItem:(k,v)=>preferences.set(k,v)},window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
  const app=await new AsyncFunction(...Object.keys(deps),source+'\nreturn {selectProduct,renderHistory,get:()=>({state,draft,base,busy})};')(...Object.values(deps));
  app.selectProduct('p');
- return {app,node,controls,historyButton,sessions,input:(name,value,badInput=false)=>node('#product-form').oninput({target:{name,value,validity:{badInput}}}),save:()=>node('#product-form').onsubmit({preventDefault(){}}),resolve:()=>resolve(),reject:()=>reject(Error('Test write failure')),persisted:()=>persisted};
+ return {app,node,controls,historyButton,sessions,flushTimers:()=>{while(timers.length)timers.shift()();},input:(name,value,badInput=false)=>node('#product-form').oninput({target:{name,value,validity:{badInput}}}),save:()=>node('#product-form').onsubmit({preventDefault(){}}),resolve:()=>resolve(),reject:()=>reject(Error('Test write failure')),persisted:()=>persisted};
 }
 
 test('pending save locks edits and draft-replacing actions; success unlocks exact snapshot',async()=>{
@@ -131,8 +131,10 @@ test('Enter advances visible inputs without saving or applying target price',asy
  const h=await harness();h.input('cost','20000');
  h.node('#product-name').hidden=true;h.node('#loss-input').hidden=true;h.node('#target-margin').hidden=true;
  const press=(key,extra={})=>{const event={key:'Enter',target:h.node(key),preventDefault(){this.prevented=true;},...extra};h.node('#product-form').onkeydown(event);return event;};
- assert.equal(press('#cost').prevented,true);assert.equal(h.node('#price').focused,true);
+ assert.equal(press('#cost').prevented,true);assert.equal(h.node('#price').focused,true);assert.equal(h.node('#price').selected,true);
+ h.node('#price').selected=false;h.flushTimers();assert.equal(h.node('#price').selected,true);
  press('#price');assert.equal(h.node('#quantity').focused,true);
+ h.node('#quantity').selected=false;h.node('#cost').focus();h.flushTimers();assert.equal(h.node('#quantity').selected,false);
  press('#quantity');assert.equal(h.node('#quantity').blurred,true);
  h.node('#loss-input').hidden=false;press('#cost');assert.equal(h.node('#loss-input').focused,true);
  h.node('#target-margin').hidden=false;press('#target-margin');

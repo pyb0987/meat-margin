@@ -39,7 +39,7 @@ function renderEditor(){
   if(!e.target.checkValidity()){e.target.reportValidity();return;}
   const inputs=[...document.querySelectorAll('#product-form input')].filter(input=>!input.disabled&&input.getClientRects().length);
   const next=inputs[inputs.indexOf(e.target)+1];
-  if(next)next.focus();else e.target.blur();
+  if(next){next.focus();next.select();setTimeout(()=>{if(document.activeElement===next)next.select();},0);}else e.target.blur();
  };
  $('#target-margin').oninput=e=>{if(!busy&&e.target.value!==''&&!e.target.validity?.badInput)rememberTarget(draft.id,Number(e.target.value));};
  $('#back-products').onclick=()=>{if(!canLeave())return;draft=null;base=null;forgetDraft();renderList();renderEditor();};
