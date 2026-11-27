@@ -9,7 +9,7 @@ const source=(await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8'))
 const fixture={id:'p',name:'Test product',cost:19000,loss:10,price:3000,quantity:7};
 async function harness(quantity=7,preferences=new Map()){
  const nodes=new Map(),sessions=new Map(),timers=[];
- const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},addEventListener(type,handler){this['on'+type]=handler;},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;document.activeElement=this;nodes.get('#product-form')?.onfocusin?.({target:this});},select(){this.selected=true;},setSelectionRange(start,end){this.selected=true;this.selectionStart=start;this.selectionEnd=end;},inputMode:'decimal',blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
+ const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},addEventListener(type,handler){this['on'+type]=handler;},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;document.activeElement=this;nodes.get('#product-form')?.onfocusin?.({target:this});},select(){this.selected=true;},setSelectionRange(start,end){this.selected=true;this.selectionStart=start;this.selectionEnd=end;},inputMode:'decimal',blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},closest(){return this.closedSection||this.hidden?{}:null;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
  const controls=['#cost','#price','#quantity','#loss-input','#loss-minus','#loss-plus','#apply-margin','#reset-draft','#back-products','#save-product'];
  const historyButton={dataset:{event:''}};
  const inputKeys=['#product-name','#cost','#loss-input','#price','#target-margin','#quantity'];
@@ -169,4 +169,17 @@ test('text numeric fields reject nondecimal values and retain decimal calculatio
  assert.equal(h.persisted().products[0].quantity,2.5);
  h.node('#target-margin').value='0x10';h.node('#apply-margin').onclick();
  assert.equal(h.app.get().draft.price,3000);
+});
+
+
+test('Next skips collapsed details even when their inputs retain layout rectangles',async()=>{
+ const h=await harness(),target=h.node('#target-margin'),quantity=h.node('#quantity');
+ quantity.value='100';target.closedSection=true;
+ const press=()=>h.node('#product-form').onkeydown({key:'Enter',target:h.node('#price'),preventDefault(){}});
+ assert.equal(target.getClientRects().length,1);
+ press();assert.equal(quantity.focused,true);assert.equal(target.focused,undefined);
+ assert.equal(quantity.selectionEnd,3);
+ quantity.focused=false;target.closedSection=false;
+ press();assert.equal(target.focused,true);assert.equal(quantity.focused,false);
+ assert.equal(h.persisted().history.length,1);
 });

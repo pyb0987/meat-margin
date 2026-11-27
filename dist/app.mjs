@@ -47,7 +47,7 @@ function renderEditor(){
   e.preventDefault();
   if(busy||e.repeat)return;
   if(!e.target.checkValidity()){e.target.reportValidity();return;}
-  const inputs=[...document.querySelectorAll('#product-form input')].filter(input=>!input.disabled&&input.getClientRects().length);
+  const inputs=[...document.querySelectorAll('#product-form input')].filter(input=>!input.disabled&&!input.closest('details:not([open]), [hidden]')&&input.getClientRects().length);
   const next=inputs[inputs.indexOf(e.target)+1];
   if(next)next.focus();else e.target.blur();
  };
