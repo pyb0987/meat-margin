@@ -20,7 +20,7 @@ async function harness(quantity=7,preferences=new Map()){
  const writeState=next=>new Promise((yes,no)=>{resolve=()=>{persisted=next;yes();};reject=no;});
  const deps={...model,document,setTimeout:fn=>timers.push(fn),localStorage:{getItem:k=>preferences.get(k)??null,setItem:(k,v)=>preferences.set(k,v)},window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
- const app=await new AsyncFunction(...Object.keys(deps),source+'\nreturn {selectProduct,renderHistory,get:()=>({state,draft,base,busy})};')(...Object.values(deps));
+ const app=await new AsyncFunction(...Object.keys(deps),source+'\nreturn {selectProduct,renderHistory,changeProductDeletion,get:()=>({state,draft,base,busy})};')(...Object.values(deps));
  app.selectProduct('p');
  return {app,node,controls,historyButton,sessions,flushTimers:()=>{while(timers.length)timers.shift()();},input:(name,value,badInput=false)=>node('#product-form').oninput({target:{name,value,validity:{badInput}}}),save:()=>node('#product-form').onsubmit({preventDefault(){}}),resolve:()=>resolve(),reject:()=>reject(Error('Test write failure')),persisted:()=>persisted};
 }
@@ -182,4 +182,34 @@ test('Next skips collapsed details even when their inputs retain layout rectangl
  quantity.focused=false;target.closedSection=false;
  press();assert.equal(target.focused,true);assert.equal(quantity.focused,false);
  assert.equal(h.persisted().history.length,1);
+});
+
+test('delete waits for storage, retains draft on failure, and restores original history',async()=>{
+ const h=await harness();h.input('price','3100');
+ const failed=h.app.changeProductDeletion('p',true);
+ assert.equal(h.app.get().busy,true);assert.equal(h.persisted().deletedProductIds,undefined);
+ h.reject();await failed;
+ assert.equal(h.app.get().draft.price,3100);assert.equal(h.app.get().busy,false);
+ const deletion=h.app.changeProductDeletion('p',true);h.resolve();await deletion;
+ assert.deepEqual(h.persisted().deletedProductIds,['p']);assert.equal(h.app.get().draft,null);
+ assert.equal(h.node('#product-count').textContent,0);h.app.renderHistory();
+ assert.match(h.node('#history-view').innerHTML,/0건/);
+ const restoration=h.app.changeProductDeletion('p',false);h.resolve();await restoration;
+ assert.deepEqual(h.persisted().deletedProductIds,[]);assert.equal(h.node('#product-count').textContent,1);
+ assert.equal(h.persisted().products[0].price,3000);assert.equal(h.persisted().history.length,1);
+});
+test('backup import previews before replacing and retains state on failed write',async()=>{
+ const h=await harness();const original=structuredClone(h.persisted());
+ const imported=model.setProductDeleted(original,'p',true);
+ const upload={target:{files:[{size:1000,text:async()=>JSON.stringify(imported)}],value:'sample.json'}};
+ await h.node('#import-file').onchange(upload);
+ assert.equal(h.persisted().deletedProductIds,undefined,'preview cannot write');
+ const failed=h.node('#confirm-import').onclick();h.reject();await failed;
+ assert.deepEqual(h.persisted(),original);assert.match(h.node('#backup-error').textContent,/Test write failure/);
+ const pending=h.node('#confirm-import').onclick();h.resolve();await pending;
+ assert.deepEqual(h.persisted().deletedProductIds,['p']);assert.equal(h.persisted().revision,original.revision+1);
+ assert.deepEqual(h.persisted().history,original.history);
+ const beforeInvalid=structuredClone(h.persisted());
+ await h.node('#import-file').onchange({target:{files:[{size:10,text:async()=>'{broken'}],value:'bad.json'}});
+ assert.deepEqual(h.persisted(),beforeInvalid);assert.ok(h.node('#backup-error').textContent);
 });

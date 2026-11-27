@@ -55,3 +55,7 @@ body:has(#products-view:not([hidden]) #editor-panel:not([hidden])) .shell>footer
  #product-form{min-height:0}
  .pricing-footer{position:static;margin-top:12px;box-shadow:none}
 }
+
+.delete-product{display:block;margin:16px auto 0;padding:12px 18px;border:0;background:transparent;color:#8b3933;font:inherit;cursor:pointer}.deleted-products{margin:12px 20px}.deleted-products summary{padding:12px 0;cursor:pointer}.deleted-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.deleted-row span{overflow-wrap:anywhere;min-width:0}.deleted-row button{min-height:44px;flex-shrink:0}
+
+.delete-confirmation{padding:12px;border:1px solid #e0bdb9;border-radius:12px;margin-top:8px}.delete-confirmation[hidden]{display:none}
