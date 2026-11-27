@@ -9,10 +9,11 @@ const source=(await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8'))
 const fixture={id:'p',name:'Test product',cost:19000,loss:10,price:3000,quantity:7};
 async function harness(quantity=7,preferences=new Map()){
  const nodes=new Map(),sessions=new Map();
- const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
+ const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;},blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
  const controls=['#cost','#price','#quantity','#loss-input','#loss-minus','#loss-plus','#apply-margin','#reset-draft','#back-products','#save-product'];
  const historyButton={dataset:{event:''}};
- const document={querySelector:node,querySelectorAll:selector=>selector==='#product-form input, #product-form button'?controls.map(node):selector==='[data-event]'?[historyButton]:[]};
+ const inputKeys=['#product-name','#cost','#loss-input','#price','#target-margin','#quantity'];
+ const document={querySelector:node,querySelectorAll:selector=>selector==='#product-form input'?inputKeys.map(node):selector==='#product-form input, #product-form button'?controls.map(node):selector==='[data-event]'?[historyButton]:[]};
  const initial=model.saveProduct(model.emptyState(),{...fixture,quantity},'2026-11-26T00:00:00Z');
  historyButton.dataset.event=initial.history[0].id;
  let resolve,reject,persisted=initial;
@@ -124,4 +125,25 @@ test('invalid loss reveals its editor and keeps saving disabled until corrected'
  assert.equal(h.node('#loss-summary-value').textContent,'손실 15%');
  assert.equal(h.node('#save-product').disabled,false);
  assert.equal(h.node('#margin-result').textContent,'25.49%');
+});
+
+test('Enter advances visible inputs without saving or applying target price',async()=>{
+ const h=await harness();h.input('cost','20000');
+ h.node('#product-name').hidden=true;h.node('#loss-input').hidden=true;h.node('#target-margin').hidden=true;
+ const press=(key,extra={})=>{const event={key:'Enter',target:h.node(key),preventDefault(){this.prevented=true;},...extra};h.node('#product-form').onkeydown(event);return event;};
+ assert.equal(press('#cost').prevented,true);assert.equal(h.node('#price').focused,true);
+ press('#price');assert.equal(h.node('#quantity').focused,true);
+ press('#quantity');assert.equal(h.node('#quantity').blurred,true);
+ h.node('#loss-input').hidden=false;press('#cost');assert.equal(h.node('#loss-input').focused,true);
+ h.node('#target-margin').hidden=false;press('#target-margin');
+ assert.equal(h.app.get().draft.price,3000);assert.equal(h.persisted().history.length,1);
+ assert.equal(h.app.get().busy,false);
+});
+test('Enter respects invalid input, composition, held keys and button activation',async()=>{
+ const h=await harness(),input=h.node('#cost'),press=extra=>{const e={key:'Enter',target:input,preventDefault(){this.prevented=true;},...extra};h.node('#product-form').onkeydown(e);return e;};
+ input.valid=false;press();assert.equal(input.reported,true);assert.notEqual(h.node('#price').focused,true);
+ assert.equal(press({isComposing:true}).prevented,undefined);
+ assert.equal(press({keyCode:229}).prevented,undefined);
+ assert.equal(press({target:{tagName:'BUTTON'}}).prevented,undefined);
+ input.valid=true;assert.equal(press({repeat:true}).prevented,true);assert.notEqual(h.node('#price').focused,true);
 });
