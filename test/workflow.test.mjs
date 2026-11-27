@@ -9,7 +9,7 @@ const source=(await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8'))
 const fixture={id:'p',name:'Test product',cost:19000,loss:10,price:3000,quantity:7};
 async function harness(quantity=7,preferences=new Map()){
  const nodes=new Map(),sessions=new Map(),timers=[];
- const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;document.activeElement=this;},select(){this.selected=true;},blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
+ const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},addEventListener(type,handler){this['on'+type]=handler;},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;document.activeElement=this;nodes.get('#product-form')?.onfocusin?.({target:this});},select(){this.selected=true;},setSelectionRange(start,end){this.selected=true;this.selectionStart=start;this.selectionEnd=end;},inputMode:'decimal',blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
  const controls=['#cost','#price','#quantity','#loss-input','#loss-minus','#loss-plus','#apply-margin','#reset-draft','#back-products','#save-product'];
  const historyButton={dataset:{event:''}};
  const inputKeys=['#product-name','#cost','#loss-input','#price','#target-margin','#quantity'];
@@ -148,4 +148,25 @@ test('Enter respects invalid input, composition, held keys and button activation
  assert.equal(press({keyCode:229}).prevented,undefined);
  assert.equal(press({target:{tagName:'BUTTON'}}).prevented,undefined);
  input.valid=true;assert.equal(press({repeat:true}).prevented,true);assert.notEqual(h.node('#price').focused,true);
+});
+
+test('numeric focus selects the whole value without an Enter event',async()=>{
+ const h=await harness(),quantity=h.node('#quantity');quantity.value='100.5';
+ quantity.focus();h.flushTimers();
+ assert.equal(quantity.selectionStart,0);assert.equal(quantity.selectionEnd,5);
+ assert.equal(h.persisted().history.length,1);
+ quantity.focus();quantity.value='2';quantity.selected=false;h.flushTimers();
+ assert.equal(quantity.selected,false,'deferred selection cannot interrupt changed input');
+});
+test('text numeric fields reject nondecimal values and retain decimal calculations',async()=>{
+ const h=await harness();
+ for(const raw of ['abc',' ','0x10','Infinity','1,000','-2']){
+  h.input('quantity',raw);assert.ok(Number.isNaN(h.app.get().draft.quantity),raw);
+  await h.save();assert.equal(h.persisted().history.length,1);
+ }
+ h.input('quantity','2.5');assert.equal(h.app.get().draft.quantity,2.5);
+ const pending=h.save();h.resolve();await pending;
+ assert.equal(h.persisted().products[0].quantity,2.5);
+ h.node('#target-margin').value='0x10';h.node('#apply-margin').onclick();
+ assert.equal(h.app.get().draft.price,3000);
 });
