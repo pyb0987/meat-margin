@@ -6,7 +6,7 @@ Run `npm run dev` and open http://127.0.0.1:4317. Run `npm test` and `npm run ch
 
 ## Product validation
 
-This existing standalone Git repository is the source of truth for the prototype and the next customer-validation stage. The work-account GitHub remote was removed locally on 2026-11-28 at the owner’s request. Remote repository deletion is pending GitHub authorization; do not push to the work account. No replacement remote is configured. Keep the existing private deployment unchanged while validating demand.
+This existing standalone Git repository is the source of truth for the prototype and the next customer-validation stage. The private GitHub repository is https://github.com/pyb0987/meat-margin under the owner’s personal account. GitHub stores source and validation documents; pushing here does not deploy the website. The previous work-account remote is disconnected; deletion of that separate GitHub copy remains pending authorization. Keep the existing private deployment unchanged while validating demand.
 
 - [Customer validation plan](docs/customer-validation.md): hypotheses, interview questions, pilot and payment evidence.
 - [Product boundaries](docs/product-boundaries.md): established requirements versus assumptions for other shops.
