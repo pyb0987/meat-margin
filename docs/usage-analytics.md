@@ -1,6 +1,6 @@
 # Opt-in usage analytics
 
-Implementation prepared 2026-11-28. **Not activated:** the checked-in configuration has no project token or allowed origin. A PostHog project and a verified synthetic ingestion trial are required before production activation. No dashboard has been created yet.
+Implementation verified 2026-11-28. The private pilot deployment is configured; this public checkout intentionally has no project token or allowed origin. Sharing remains off until each browser opts in. Synthetic server and browser events were verified in PostHog Activity. A dedicated dashboard has not yet been created.
 
 ## Consent and data boundary
 
@@ -53,4 +53,4 @@ Filter synthetic verification sessions from real-use reports. Do not put a dashb
 
 ## Verification so far
 
-40 tests pass, including the registered browser consent/lifecycle handlers with DOM, clock, storage and HTTP substitutes; actual app save handlers emit only after successful persistence. The previous modal had a local browser inspection. The replacement inline card has registered-handler tests covering both choices, reload without choosing, unconfigured suppression, settings reversal and persistence; its visual layout has not yet been browser-verified. Live PostHog ingestion and dashboard values remain pending project configuration.
+40 tests pass, including the registered browser consent/lifecycle handlers with DOM, clock, storage and HTTP substitutes; actual app save handlers emit only after successful persistence. The inline card was inspected at a 390 × 844 viewport. Browser opt-in, a synthetic price save, settings opt-out and reload persistence were exercised; the deployed card was also observed. Browser-origin events arrived in PostHog, including a saved event with price/margin change flags, other flags false and no business values. PostHog retained an IP-address property despite disabled GeoIP enrichment, consistent with the network-metadata disclosure. Server transport received HTTP 200/Ok for four synthetic events. Test pseudonyms are retained in private verification notes for exclusion from reports. Dashboard aggregations remain unverified.
