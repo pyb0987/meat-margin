@@ -71,9 +71,30 @@ test('registered consent and lifecycle handlers enforce opt-in, focus and cross-
  const config={projectToken:'phc_test',region:'US',allowedOrigins:['https://pilot.test']};
  const deps={usageConfig:config,configured,createUsage:opts=>createUsage({...opts,now:()=>clock}),posthogTransport,CONSENT_KEY,window,document,location:{origin:'https://pilot.test'},fetch:(...args)=>{requests.push(args);return Promise.resolve({ok:true});},setInterval:fn=>interval=fn};
  const usage=new Function(...Object.keys(deps),source+'\nreturn usage;')(...Object.values(deps));
- assert.equal(requests.length,0);node('#usage-open').onclick();assert.equal(node('#usage-dialog').open,true);
+ assert.equal(requests.length,0);assert.equal(node('#usage-card').hidden,false);assert.equal(data.get('meat-usage-prompt-seen-v1'),'yes');
  node('#usage-consent').checked=true;node('#usage-consent').onchange();assert.equal(requests.length,1);
  clock=15000;interval();assert.equal(JSON.parse(requests.at(-1)[1].body).properties.active_seconds,15);
  document.visibilityState='hidden';docHandlers.visibilitychange();const hiddenCount=requests.length;clock=90000;interval();assert.equal(requests.length,hiddenCount);
  data.set(CONSENT_KEY,'no');winHandlers.storage({key:CONSENT_KEY});document.visibilityState='visible';docHandlers.visibilitychange();usage.track('editor_opened');assert.equal(requests.length,hiddenCount);assert.equal(node('#usage-consent').checked,false);
+});
+
+test('inline prompt appears once; both choices survive reload and settings can reverse them',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=(await readFile(new URL('../dist/usage-browser.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'').replace('export const usage=','const usage=');
+ function boot(data,enabled=true){
+  const nodes=new Map(),sent=[];
+  const node=k=>{if(!nodes.has(k))nodes.set(k,{scrollIntoView(){this.scrolled=true;}});return nodes.get(k);};
+  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+  const config={projectToken:enabled?'phc_test':'',region:'US',allowedOrigins:['https://pilot.test']};
+  const deps={usageConfig:config,configured,createUsage,posthogTransport,CONSENT_KEY,window:{localStorage:storage,addEventListener(){}},document:{visibilityState:'visible',hasFocus:()=>true,querySelector:node,addEventListener(){}},location:{origin:'https://pilot.test'},fetch:(...args)=>{sent.push(args);return Promise.resolve();},setInterval(){}};
+  new Function(...Object.keys(deps),source)(...Object.values(deps));return {node,sent};
+ }
+ const untouched=new Map();assert.equal(boot(untouched,false).node('#usage-card').hidden,true);assert.equal(untouched.size,0);
+ const first=boot(untouched);assert.equal(first.node('#usage-card').hidden,false);first.node('#usage-details').onclick();assert.equal(first.node('#usage-settings').open,true);assert.equal(first.sent.length,0);
+ assert.equal(boot(untouched).node('#usage-card').hidden,true,'reload without a choice does not nag or opt in');
+ for(const [button,choice] of [['#usage-allow','yes'],['#usage-later','no']]){
+  const data=new Map(),a=boot(data);a.node(button).onclick();assert.equal(a.node('#usage-card').hidden,true);assert.equal(data.get(CONSENT_KEY),choice);
+  const b=boot(data);assert.equal(b.node('#usage-card').hidden,true);assert.equal(b.node('#usage-consent').checked,choice==='yes');
+  b.node('#usage-consent').checked=choice!=='yes';b.node('#usage-consent').onchange();assert.equal(data.get(CONSENT_KEY),choice==='yes'?'no':'yes');assert.equal(b.node('#usage-card').hidden,true);
+ }
 });

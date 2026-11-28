@@ -4,7 +4,7 @@ Implementation prepared 2026-11-28. **Not activated:** the checked-in configurat
 
 ## Consent and data boundary
 
-The footer's usage-statistics settings explain the recipient and data. Sharing is off by default; calculations and saves work without consent. No SDK, replay, automatic click capture, person profile, product identifier, product name, price, cost, loss percentage, quantity, margin value, input text, error text, page URL or referrer is transmitted by our event payload.
+A small inline card offers Details, Allow and Not now once per browser after analytics is configured. Its display is remembered even if the user leaves without choosing; leaving never grants consent. Allow and Not now persist their choice. Existing choices skip the card. A collapsible usage-statistics settings section below the footer explains the recipient/data and keeps a switch available for later changes. No consent modal is used. Clearing browser storage resets these preferences. Sharing is off by default; calculations and saves work without consent. No SDK, replay, automatic click capture, person profile, product identifier, product name, price, cost, loss percentage, quantity, margin value, input text, error text, page URL or referrer is transmitted by our event payload.
 
 The browser generates a random pseudonymous ID only after consent. Events contain that ID, random per-session ID, timestamp, schema version, fixed event names, allowlisted changed-field booleans and timing measures. We request disabled GeoIP enrichment and person processing. The recipient still sees network metadata, including the connection IP and browser HTTP headers; this is pseudonymous usage information, not guaranteed anonymity.
 
@@ -53,4 +53,4 @@ Filter synthetic verification sessions from real-use reports. Do not put a dashb
 
 ## Verification so far
 
-39 tests pass, including the registered browser consent/lifecycle handlers with DOM, clock, storage and HTTP substitutes; actual app save handlers emit only after successful persistence. Local browser inspection confirmed the Korean settings dialog, disabled unchecked consent while unconfigured, and an explicit no-transmission status. Live PostHog ingestion and dashboard values remain pending project configuration.
+40 tests pass, including the registered browser consent/lifecycle handlers with DOM, clock, storage and HTTP substitutes; actual app save handlers emit only after successful persistence. The previous modal had a local browser inspection. The replacement inline card has registered-handler tests covering both choices, reload without choosing, unconfigured suppression, settings reversal and persistence; its visual layout has not yet been browser-verified. Live PostHog ingestion and dashboard values remain pending project configuration.

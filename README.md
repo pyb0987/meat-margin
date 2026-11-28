@@ -105,7 +105,7 @@ Data belongs to the browser origin. Keeping the same origin and a compatible sch
 
 ## Verification and limits
 
-The current suite has **39 passing tests**, plus JavaScript syntax checks. Coverage includes pricing units, revenue-based margin, optional quantity, invalid input, failed saves, immutable history, deletion/restore, legacy backups, Enter navigation and clipped-input scrolling.
+The current suite has **40 passing tests**, plus JavaScript syntax checks. Coverage includes pricing units, revenue-based margin, optional quantity, invalid input, failed saves, immutable history, deletion/restore, legacy backups, Enter navigation and clipped-input scrolling.
 
 Desktop browser checks verified exporting a backup and deletion persistence after reload. Automated import tests use controlled DOM/storage substitutes; a complete physical-phone export/import/reload round trip remains an explicit pilot acceptance task. Positive first-use feedback is not a claim of measured business impact.
 
