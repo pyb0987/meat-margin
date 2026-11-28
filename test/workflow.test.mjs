@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as model from '../dist/model.mjs';
+import {savedChangeFlags} from '../dist/usage.mjs';
 
 // Execute the shipped app handlers. Only DOM/storage are substituted; expected
 // numbers below are fixed independent examples, not computed by the app.
 const source=(await readFile(new URL('../dist/app.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
 const fixture={id:'p',name:'Test product',cost:19000,loss:10,price:3000,quantity:7};
 async function harness(quantity=7,preferences=new Map()){
- const nodes=new Map(),sessions=new Map(),timers=[];
+ const nodes=new Map(),sessions=new Map(),timers=[],events=[];
  const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',textContent:'',innerHTML:'',disabled:false,classList:{toggle(){}},addEventListener(type,handler){this['on'+type]=handler;},setAttribute(k,v){this[k]=v;},focus(){this.focused=true;document.activeElement=this;nodes.get('#product-form')?.onfocusin?.({target:this});},select(){this.selected=true;},setSelectionRange(start,end){this.selected=true;this.selectionStart=start;this.selectionEnd=end;},inputMode:'decimal',blur(){this.blurred=true;},checkValidity(){return this.valid!==false;},reportValidity(){this.reported=true;},closest(){return this.closedSection||this.hidden?{}:null;},getClientRects(){return this.hidden?[]:[{}];},tagName:'INPUT',scrollIntoView(){},showModal(){},close(){}});return nodes.get(key);};
  const controls=['#cost','#price','#quantity','#loss-input','#loss-minus','#loss-plus','#apply-margin','#reset-draft','#back-products','#save-product'];
  const historyButton={dataset:{event:''}};
@@ -18,11 +19,11 @@ async function harness(quantity=7,preferences=new Map()){
  historyButton.dataset.event=initial.history[0].id;
  let resolve,reject,persisted=initial;
  const writeState=next=>new Promise((yes,no)=>{resolve=()=>{persisted=next;yes();};reject=no;});
- const deps={...model,document,setTimeout:fn=>timers.push(fn),localStorage:{getItem:k=>preferences.get(k)??null,setItem:(k,v)=>preferences.set(k,v)},window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
+ const deps={...model,savedChangeFlags,usage:{track:(event,props={})=>events.push({event,props})},document,setTimeout:fn=>timers.push(fn),localStorage:{getItem:k=>preferences.get(k)??null,setItem:(k,v)=>preferences.set(k,v)},window:{addEventListener(){}},innerWidth:390,sessionStorage:{getItem:k=>sessions.get(k),setItem:(k,v)=>sessions.set(k,v),removeItem:k=>sessions.delete(k)},confirm:()=>true,navigator:{},openStore:async()=>initial,writeState};
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
  const app=await new AsyncFunction(...Object.keys(deps),source+'\nreturn {selectProduct,renderHistory,changeProductDeletion,get:()=>({state,draft,base,busy})};')(...Object.values(deps));
  app.selectProduct('p');
- return {app,node,controls,historyButton,sessions,flushTimers:()=>{while(timers.length)timers.shift()();},input:(name,value,badInput=false)=>node('#product-form').oninput({target:{name,value,validity:{badInput}}}),save:()=>node('#product-form').onsubmit({preventDefault(){}}),resolve:()=>resolve(),reject:()=>reject(Error('Test write failure')),persisted:()=>persisted};
+ return {app,node,controls,historyButton,sessions,events,flushTimers:()=>{while(timers.length)timers.shift()();},input:(name,value,badInput=false)=>node('#product-form').oninput({target:{name,value,validity:{badInput}}}),save:()=>node('#product-form').onsubmit({preventDefault(){}}),resolve:()=>resolve(),reject:()=>reject(Error('Test write failure')),persisted:()=>persisted};
 }
 
 test('pending save locks edits and draft-replacing actions; success unlocks exact snapshot',async()=>{
@@ -212,4 +213,12 @@ test('backup import previews before replacing and retains state on failed write'
  const beforeInvalid=structuredClone(h.persisted());
  await h.node('#import-file').onchange({target:{files:[{size:10,text:async()=>'{broken'}],value:'bad.json'}});
  assert.deepEqual(h.persisted(),beforeInvalid);assert.ok(h.node('#backup-error').textContent);
+});
+
+test('analytics emits committed changes only, no values, and failure does not count as saved',async()=>{
+ const h=await harness();h.events.length=0;h.input('price','3100');let pending=h.save();assert.equal(h.events.length,0);h.reject();await pending;
+ assert.deepEqual(h.events.map(e=>e.event),['save_failed']);h.events.length=0;pending=h.save();h.resolve();await pending;
+ assert.deepEqual(h.events.map(e=>e.event),['product_saved']);assert.equal(h.events[0].props.price_changed,true);assert.equal(h.events[0].props.calculated_margin_changed,true);assert.equal(h.events[0].props.cost_changed,false);
+ assert.ok(Object.values(h.events[0].props).every(v=>typeof v==='boolean'));
+ h.events.length=0;h.input('price','3200');h.input('price','3100');await h.save();assert.equal(h.events.length,0);
 });

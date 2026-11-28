@@ -24,7 +24,7 @@ The product focuses on the recurring sequence:
 - Estimates total profit from an optional pre-trim quantity.
 - Keeps saved price history; calculations remain drafts until Save.
 - Supports recoverable product deletion and JSON backup/restore.
-- Uses browser-local storage without an application backend, AI calls or analytics.
+- Uses browser-local storage without an application backend or AI calls; optional, consent-based usage analytics is prepared and disabled until configured.
 
 Synthetic samples load only when the user chooses them. Real shop records, interview recordings and customer exports are not included in the repository.
 
@@ -105,7 +105,7 @@ Data belongs to the browser origin. Keeping the same origin and a compatible sch
 
 ## Verification and limits
 
-The current suite has **28 passing tests**, plus JavaScript syntax checks. Coverage includes pricing units, revenue-based margin, optional quantity, invalid input, failed saves, immutable history, deletion/restore, legacy backups, Enter navigation and clipped-input scrolling.
+The current suite has **39 passing tests**, plus JavaScript syntax checks. Coverage includes pricing units, revenue-based margin, optional quantity, invalid input, failed saves, immutable history, deletion/restore, legacy backups, Enter navigation and clipped-input scrolling.
 
 Desktop browser checks verified exporting a backup and deletion persistence after reload. Automated import tests use controlled DOM/storage substitutes; a complete physical-phone export/import/reload round trip remains an explicit pilot acceptance task. Positive first-use feedback is not a claim of measured business impact.
 
@@ -117,6 +117,7 @@ Developed with AI-assisted implementation and review, guided by direct customer 
 - [Customer validation plan](docs/customer-validation.md): interviews, repeat-use pilot and a proposed paid-continuation test
 - [Interview and pilot record template](docs/pilot-record-template.md)
 - [Development iteration and verification log](docs/iteration-log.md)
+- [Opt-in analytics contract and dashboard setup](docs/usage-analytics.md)
 
 The proposed pilot and pricing offer are plans, not completed trials or revenue. Identifiable research belongs in ignored `research-private/`, not Git.
 
