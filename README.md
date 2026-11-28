@@ -4,6 +4,16 @@ Standalone, buildless Korean mobile prototype. No business-data backend, account
 
 Run `npm run dev` and open http://127.0.0.1:4317. Run `npm test` and `npm run check`.
 
+## Product validation
+
+This existing standalone Git repository is the source of truth for the prototype and the next customer-validation stage. The private GitHub repository is https://github.com/former-private-account/meat-margin. GitHub stores source and validation documents; pushing here does not deploy the website. Keep the existing private deployment unchanged while validating demand.
+
+- [Customer validation plan](docs/customer-validation.md): hypotheses, interview questions, pilot and payment evidence.
+- [Product boundaries](docs/product-boundaries.md): established requirements versus assumptions for other shops.
+- [Interview and pilot record template](docs/pilot-record-template.md): consistent observations, including refusals and failed trials.
+
+Keep identifiable interviews, contact details, recordings and real shop exports in ignored `research-private/`, never in source or deployments. Use anonymous shop IDs in shared summaries. No automatic analytics or customer outreach is introduced by this plan.
+
 ## Contract
 
 - Purchase cost: KRW per kg. Selling price: KRW per 100g. Quantity: kg BEFORE trimming.
