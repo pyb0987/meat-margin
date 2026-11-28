@@ -30,4 +30,4 @@ Actual sales/accounting, expense deductions, scale/POS integration, scheduled pr
 
 ## Repository and release discipline
 
-Use this repository rather than forking a second implementation for each shop. Separate shop data from code. Preserve existing hosting identity and browser origin. A GitHub remote, if added, should be private and reviewed for secrets/private evidence first; repository privacy and website access are separate settings. Documentation updates do not require a production deployment.
+Use this repository rather than forking a second implementation for each shop. Separate shop data from code. Preserve existing hosting identity and browser origin. The source repository may be public after privacy review; website access remains separately private. Keep deployment identity local and never commit it or identifiable customer research. Documentation updates do not require a production deployment.

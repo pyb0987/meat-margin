@@ -5,3 +5,6 @@ research-private/
 .env
 .env.*
 !.env.example
+
+# Local deployment identity; not part of the public portfolio
+.openai/
