@@ -222,3 +222,20 @@ test('analytics emits committed changes only, no values, and failure does not co
  assert.ok(Object.values(h.events[0].props).every(v=>typeof v==='boolean'));
  h.events.length=0;h.input('price','3200');h.input('price','3100');await h.save();assert.equal(h.events.length,0);
 });
+
+test('explicit measurement preview, cancel, retry, save and override remain separate',async()=>{
+ const h=await harness(100);
+ const enter=value=>{const input=h.node('#actual-loss');input.value=value;input.oninput();};
+ enter('100');assert.equal(h.node('#save-product').disabled,true);
+ enter('12');assert.equal(h.node('#profit-result').textContent,'740,000원');
+ h.node('#cancel-reading').onclick();assert.equal(h.app.get().draft.loss,10);
+ enter('10');assert.equal(h.node('#save-product').disabled,false);
+ const fail=h.save();h.reject();await fail;
+ assert.equal(model.measurements(h.persisted(),'p').length,0);
+ const save=h.save();h.resolve();await save;
+ enter('12');assert.equal(h.node('#profit-result').textContent,'770,000원');
+ const save2=h.save();h.resolve();await save2;
+ h.input('loss','20');const manual=h.save();h.resolve();await manual;
+ assert.equal(model.measurements(h.persisted(),'p').length,2);
+ h.node('#use-average').onclick();assert.equal(h.app.get().draft.loss,11);
+});

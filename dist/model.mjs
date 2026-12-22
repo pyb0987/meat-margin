@@ -35,15 +35,60 @@ export function setProductDeleted(state,id,deleted){
 export function saveProduct(state,p,at=new Date().toISOString()){
  if((state.deletedProductIds??[]).includes(p.id))throw Error('삭제한 품목을 먼저 복원해 주세요.');
  validateProduct(p);const before=state.products.find(x=>x.id===p.id);
- if(sameProduct(before,p))return state;
+ const edit=p.lossEdit;
+ if(edit){
+  const readings=measurements(state,p.id);
+  checkMeasurement(edit,new Map(readings.map(r=>[r.id,p.id])),p.id);
+  p={...p,loss:averageLoss(readings,edit).rate??p.loss};
+ }else if(sameProduct(before,p))return state;
  const after={id:p.id,name:p.name.trim(),cost:p.cost,loss:p.loss,price:p.price,quantity:p.quantity,updatedAt:at};
- return {...state,revision:state.revision+1,products:before?state.products.map(x=>x.id===p.id?after:x):[...state.products,after],history:[{id:crypto.randomUUID(),at,productId:p.id,before:before??null,after},...state.history]};
+ return {...state,revision:state.revision+1,products:before?state.products.map(x=>x.id===p.id?after:x):[...state.products,after],history:[{id:crypto.randomUUID(),at,productId:p.id,before:before??null,after,...(edit?{measurement:{...(edit.targetId!==undefined?{targetId:edit.targetId}:{}),rate:edit.rate}}:{})},...state.history]};
 }
 export function validateBackup(s){
  if(!s||s.version!==VERSION||!Number.isSafeInteger(s.revision)||s.revision<0||!Array.isArray(s.products)||!Array.isArray(s.history)||s.products.length>10000||s.history.length>50000)throw Error('지원하지 않거나 손상된 백업 파일이에요.');
  const ids=new Set();for(const p of s.products){validateProduct(p);if(ids.has(p.id))throw Error('중복 품목이 있는 백업이에요.');ids.add(p.id);if(!Number.isFinite(Date.parse(p.updatedAt)))throw Error('백업 날짜가 올바르지 않아요.');}
  if(s.deletedProductIds!==undefined&&(!Array.isArray(s.deletedProductIds)||new Set(s.deletedProductIds).size!==s.deletedProductIds.length||s.deletedProductIds.some(id=>typeof id!=='string'||!ids.has(id))))throw Error('삭제한 품목 정보가 올바르지 않아요.');
  const events=new Set();for(const h of s.history){if(!h||typeof h.id!=='string'||events.has(h.id)||!ids.has(h.productId)||!Number.isFinite(Date.parse(h.at)))throw Error('변경 기록이 올바르지 않아요.');events.add(h.id);validateProduct(h.after);if(h.after.id!==h.productId)throw Error('기록의 품목이 일치하지 않아요.');if(h.before){validateProduct(h.before);if(h.before.id!==h.productId)throw Error('기록의 품목이 일치하지 않아요.');}}
+ const measured=new Map();
+ for(const h of [...s.history].reverse()){
+  if(h.measurement===undefined)continue;
+  checkMeasurement(h.measurement,measured,h.productId);
+  if(h.measurement.targetId===undefined)measured.set(h.id,h.productId);
+ }
  for(const p of s.products){const latest=s.history.find(h=>h.productId===p.id);if(!latest||!sameProduct(latest.after,p))throw Error('품목과 마지막 기록이 일치하지 않아요.');}
  return s;
+}
+
+// History is newest first. Corrections keep the original measurement's position.
+export function measurements(state,productId){
+ const changes=new Map(), readings=[];
+ for(const h of state.history){
+  if(h.productId!==productId || !h.measurement)continue;
+  const {targetId,rate}=h.measurement;
+  if(targetId!==undefined){
+   if(!changes.has(targetId))changes.set(targetId,rate);
+  }else{
+   const value=changes.has(h.id)?changes.get(h.id):rate;
+   if(value!==null)readings.push({id:h.id,at:h.at,rate:value});
+  }
+ }
+ return readings;
+}
+export function averageLoss(readings,edit){
+ let recent=readings;
+ if(edit){
+  recent=edit.targetId===undefined?[edit,...readings]:
+   readings.flatMap(r=>r.id!==edit.targetId?[r]:edit.rate===null?[]:[edit]);
+ }
+ recent=recent.slice(0,5);
+ return {count:recent.length,rate:recent.length?recent.reduce((sum,r)=>sum+r.rate,0)/recent.length:null};
+}
+function checkMeasurement(edit,ids,productId){
+ if(!edit||typeof edit!=='object'||Array.isArray(edit))throw Error('실측 기록을 확인해 주세요.');
+ const {targetId,rate}=edit;
+ if(targetId!==undefined){
+  if(ids.get(targetId)!==productId)throw Error('수정할 실측 기록을 찾을 수 없어요.');
+  if(rate===null){ids.delete(targetId);return;}
+ }
+ if(!Number.isFinite(rate)||rate<0||rate>=100)throw Error('실측 손실률은 0% 이상, 100% 미만으로 입력해 주세요.');
 }

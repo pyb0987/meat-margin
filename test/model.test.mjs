@@ -23,3 +23,33 @@ test('delete and restore preserve exact products/history through backup round tr
  assert.equal(validateBackup(original),original,'legacy backups remain supported');
  for(const ids of [['missing'],[p.id,p.id],null,[42]])assert.throws(()=>validateBackup({...original,deletedProductIds:ids}));
 });
+
+import {measurements,averageLoss} from '../dist/model.mjs';
+test('per-product rolling loss counts repeated measurements, never historic edits or estimates',()=>{
+ let s=saveProduct(emptyState(),p);
+ const record=(rate,targetId)=>{s=saveProduct(s,{...s.products[0],lossEdit:{rate,targetId}});};
+ const readings=()=>measurements(s,p.id);
+ assert.deepEqual(averageLoss(readings()),{count:0,rate:null});
+ record(10);record(10);record(0);
+ assert.equal(s.products[0].loss,20/3);
+ s=saveProduct(s,{...s.products[0],loss:45,price:3100});
+ s=saveProduct(s,{...p,id:'other',lossEdit:{rate:80}});
+ assert.equal(readings().length,3);
+ record(12);record(11);record(14);
+ assert.equal(readings().length,6);
+ assert.equal(s.products[0].loss,9.4);
+ assert.equal(s.products[1].loss,80);
+ const latest=readings()[0].id;
+ record(9,latest);
+ assert.equal(s.products[0].loss,8.4);
+ record(null,latest);
+ assert.deepEqual(readings().map(r=>r.rate),[11,12,0,10,10]);
+ assert.equal(s.products[0].loss,8.6);
+ const restored=validateBackup(JSON.parse(JSON.stringify(s)));
+ assert.deepEqual(measurements(restored,p.id),readings());
+ assert.throws(()=>record(12,latest));
+ assert.throws(()=>record(12,measurements(s,'other')[0].id));
+ for(const rate of [-1,100,NaN,null,'2'])assert.throws(()=>record(rate));
+ restored.history[0].measurement.rate=100;
+ assert.throws(()=>validateBackup(restored));
+});

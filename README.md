@@ -6,6 +6,12 @@ Built from conversations with a working shop owner, then refined through hands-o
 
 **Status:** working prototype with positive first-use feedback from one shop. Broader customer demand, repeat usage, time savings and willingness to pay remain unvalidated. The hosted pilot stays private; you can run the same app locally with synthetic sample products.
 
+## Recording trimming loss
+
+Tap **실측 +** beside the adjusted cost, enter the measured percentage and tap **변경 저장**. This saves the whole product, including any pending price or weight changes. The preview uses the arithmetic mean of the latest five measurements for that product, or all available measurements when there are fewer than five. Each delivery counts equally, even when two rates match.
+
+Open **실측 기록** to correct or remove a reading. Corrections keep their original order. **직접 적용** overrides the applied rate until you apply the average again or record a new measurement. Existing products keep their saved rate until the first measurement. Price edits and historical estimates never count as observations. Measurements travel with the product history in JSON backups.
+
 ## The problem
 
 A shop buys meat by weight, loses some weight during trimming, and must recover the purchase cost through the remaining saleable meat. The owner then chooses a price per 100g to enter into a label-printing scale.
