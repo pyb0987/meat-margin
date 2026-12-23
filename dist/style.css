@@ -75,3 +75,29 @@ body:has(#products-view:not([hidden]) #editor-panel:not([hidden])) .shell>footer
 #cancel-reading{background:none;color:#365c49;min-height:44px;padding:0 4px;font-size:14px;text-decoration:underline}
 #loss-editor .loss-stepper{margin-left:auto}
 @media(max-width:350px){#loss-editor .loss-row{flex-wrap:wrap}}
+
+.tabs{grid-template-columns:1.1fr 1.1fr 1.1fr .75fr}
+#trends-view{max-width:850px;margin:auto}
+.trend-filter,.trend-filter div,.trend-range,.trend-values,.trend-dates{display:flex;align-items:center}
+.trend-filter{gap:10px}
+.trend-filter select{flex:1;min-width:0;width:0;color:var(--green);background:white;border:1px solid var(--line);border-radius:10px;padding:0 10px;height:46px;font-size:16px;font-weight:700;text-overflow:ellipsis}
+.trend-filter div{border-radius:10px;background:#e6edea;padding:2px}
+#trends-view button{background:none;min-height:44px;color:#4a6159}
+.trend-filter button{font-size:14px;padding:0 13px}
+#trends-view .trend-filter button[aria-pressed=true]{background:var(--green);color:white;border-radius:8px}
+.trend-range{justify-content:space-between;font-size:15px}
+.trend-range button{font-size:26px;width:44px}
+.trend-cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.trend-chart{min-width:0;padding:14px 12px 0;border:1px solid var(--line);background:white;border-radius:14px}
+.trend-chart h3{font-size:15px;margin:0 0 10px}
+.trend-values{align-items:start;gap:6px;font-size:14px}
+.trend-values div{flex:1;min-width:0}
+.trend-values strong{display:block;margin-top:3px;font-size:clamp(17px,5vw,22px);overflow-wrap:anywhere}
+.series0{color:#11614b}
+.series1{color:#a4491a}
+.trend-values div:before{content:'';display:inline-block;width:14px;border-top:3px solid;margin:0 5px 4px 0}
+.trend-values .series1:before{border-top-style:dashed}
+.trend-chart svg{display:block;width:100%;margin-top:8px}
+.trend-dates button{flex:1;min-width:0;padding:0;font-size:13px}
+#trends-view .trend-dates button[aria-pressed=true]{font-weight:bold;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.trend-note{text-align:center;color:#546961;font-size:13px;margin:10px 0}

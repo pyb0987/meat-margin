@@ -6,6 +6,12 @@ Built from conversations with a working shop owner, then refined through hands-o
 
 **Status:** working prototype with positive first-use feedback from one shop. Broader customer demand, repeat usage, time savings and willingness to pay remain unvalidated. The hosted pilot stays private; you can run the same app locally with synthetic sample products.
 
+## Product trends
+
+Open **통계**, select a product, and switch between **주별** (weekly) and **월별** (monthly). Each chart shows six calendar periods ending at the latest saved entry. Tap a date to see the exact values in both charts. Use the period controls to browse older records.
+
+Each point uses the last saved calculation for its period in Seoul time. Weeks begin on Monday. Gaps indicate no saved entry. Prices share a 100 g basis. Margin and applied trimming loss come from the same snapshot. These read-only charts do not infer purchases or sales.
+
 ## Recording trimming loss
 
 Tap **수정** beside the loss rate, type a percentage or use the stepper, then save. Each save with a deliberate loss entry records one reading, including repeated values. This saves the whole product, including any pending price or weight changes. The preview uses the arithmetic mean of the latest five measurements for that product, or all available measurements when there are fewer than five. Each delivery counts equally, even when two rates match.
