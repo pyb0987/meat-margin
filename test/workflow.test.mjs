@@ -123,7 +123,7 @@ test('invalid loss reveals its editor and keeps saving disabled until corrected'
  assert.equal(h.node('#loss-summary-value').textContent,'손실률 확인');
  assert.equal(h.node('#save-product').disabled,true);
  h.input('loss','15');
- assert.equal(h.node('#loss-summary-value').textContent,'손실 15%');
+ assert.equal(h.node('#loss-summary-value').textContent,'1회 평균 15%');
  assert.equal(h.node('#save-product').disabled,false);
  assert.equal(h.node('#margin-result').textContent,'25.49%');
 });
@@ -223,19 +223,23 @@ test('analytics emits committed changes only, no values, and failure does not co
  h.events.length=0;h.input('price','3200');h.input('price','3100');await h.save();assert.equal(h.events.length,0);
 });
 
-test('explicit measurement preview, cancel, retry, save and override remain separate',async()=>{
+test('loss input previews one reading, preserves retries and skips unchanged fields',async()=>{
  const h=await harness(100);
- const enter=value=>{const input=h.node('#actual-loss');input.value=value;input.oninput();};
+ const enter=value=>h.input('loss',value);
+ const save=async()=>{const task=h.save();h.resolve();await task;};
  enter('100');assert.equal(h.node('#save-product').disabled,true);
  enter('12');assert.equal(h.node('#profit-result').textContent,'740,000원');
  h.node('#cancel-reading').onclick();assert.equal(h.app.get().draft.loss,10);
  enter('10');assert.equal(h.node('#save-product').disabled,false);
  const fail=h.save();h.reject();await fail;
  assert.equal(model.measurements(h.persisted(),'p').length,0);
- const save=h.save();h.resolve();await save;
- enter('12');assert.equal(h.node('#profit-result').textContent,'770,000원');
- const save2=h.save();h.resolve();await save2;
- h.input('loss','20');const manual=h.save();h.resolve();await manual;
- assert.equal(model.measurements(h.persisted(),'p').length,2);
- h.node('#use-average').onclick();assert.equal(h.app.get().draft.loss,11);
+ await save();
+ enter('1');enter('12');assert.equal(h.node('#profit-result').textContent,'770,000원');
+ await save();
+ h.input('price','3100');h.input('quantity','80');await save();
+ assert.deepEqual(model.measurements(h.persisted(),'p').map(r=>r.rate),[12,10]);
+ h.node('#loss-plus').onclick();h.node('#loss-plus').onclick();await save();
+ assert.deepEqual(model.measurements(h.persisted(),'p').map(r=>r.rate),[13,12,10]);
+ enter('0');await save();
+ assert.equal(h.app.get().draft.loss,8.75);
 });

@@ -8,9 +8,9 @@ Built from conversations with a working shop owner, then refined through hands-o
 
 ## Recording trimming loss
 
-Tap **실측 +** beside the adjusted cost, enter the measured percentage and tap **변경 저장**. This saves the whole product, including any pending price or weight changes. The preview uses the arithmetic mean of the latest five measurements for that product, or all available measurements when there are fewer than five. Each delivery counts equally, even when two rates match.
+Tap **수정** beside the loss rate, type a percentage or use the stepper, then save. Each save with a deliberate loss entry records one reading, including repeated values. This saves the whole product, including any pending price or weight changes. The preview uses the arithmetic mean of the latest five measurements for that product, or all available measurements when there are fewer than five. Each delivery counts equally, even when two rates match.
 
-Open **실측 기록** to correct or remove a reading. Corrections keep their original order. **직접 적용** overrides the applied rate until you apply the average again or record a new measurement. Existing products keep their saved rate until the first measurement. Price edits and historical estimates never count as observations. Measurements travel with the product history in JSON backups.
+Open **손실률 기록** to correct or remove a reading. Corrections keep their original order. Existing products keep their saved rate until the first measurement. Price edits and historical estimates never count as observations. Measurements travel with the product history in JSON backups.
 
 ## The problem
 

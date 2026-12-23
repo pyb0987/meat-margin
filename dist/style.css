@@ -61,20 +61,17 @@ body:has(#products-view:not([hidden]) #editor-panel:not([hidden])) .shell>footer
 .delete-confirmation{padding:12px;border:1px solid #e0bdb9;border-radius:12px;margin-top:8px}.delete-confirmation[hidden]{display:none}
 .usage-consent{display:flex;align-items:center;gap:12px;min-height:48px}.usage-consent input{width:24px;height:24px}.usage-settings p{line-height:1.6}.usage-settings{margin:12px 0 24px}.usage-settings summary{min-height:44px;padding:12px 0;cursor:pointer}.usage-card{padding:12px 16px;margin:0 0 16px;border:1px solid #cadfd2;border-radius:12px;background:#edf6f0}.usage-card[hidden]{display:none}.usage-card p{margin:0 0 4px;line-height:1.5}.usage-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.usage-actions button{min-height:44px}
 
-/* Actual trimming loss is entered separately from the calculator override. */
 #loss-editor{padding:0 0 6px}
-.measurement-row,.reading-tools,.reading-item{display:flex;align-items:center;gap:8px;font-size:14px}
-.measurement-row label{white-space:nowrap;font-weight:600}
-.measurement-row .input-unit{flex:1;min-width:0}
-#actual-loss{min-width:0;width:100%;font-size:16px;padding:8px 24px 8px 6px;min-height:44px;text-align:right}
-#save-reading{padding:0 10px;white-space:nowrap;min-height:44px;font-size:14px}
+.reading-tools,.reading-item{display:flex;align-items:center;gap:8px;font-size:14px}
 .reading-tools,.reading-item{justify-content:space-between}
 .reading-tools button,.reading-item button,#reading-history summary{background:none;color:#175443;padding:0 4px;min-height:44px;font-size:13px}
 #reading-history summary{line-height:44px;cursor:pointer}
 .reading-item{font-size:12px;gap:3px;border-top:1px solid var(--line)}
 .reading-item span{flex:1}
 #use-average:enabled{text-decoration:underline}
-#use-average:disabled{opacity:1}
 #loss-editor .loss-row{margin-top:4px}
 #loss-editor .loss-stepper:has(input:disabled){opacity:.55}
-.measurement-row .input-unit>span{right:6px;top:50%;transform:translateY(-50%)}
+#loss-editor .loss-row{gap:4px}
+#cancel-reading{background:none;color:#365c49;min-height:44px;padding:0 4px;font-size:14px;text-decoration:underline}
+#loss-editor .loss-stepper{margin-left:auto}
+@media(max-width:350px){#loss-editor .loss-row{flex-wrap:wrap}}
